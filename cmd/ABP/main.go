@@ -1,15 +1,21 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
 
 	"charm.land/bubbles/v2/list"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+
+	"github.com/v-jira/atomic-breath-protocol/internal/prompt"
 )
 
-var docStyle = lipgloss.NewStyle().Margin(1, 2)
+var (
+	docStyle   = lipgloss.NewStyle().Margin(1, 2)
+	promptFlag = flag.Bool("prompt", false, "Run prompt selection tool")
+)
 
 type item struct {
 	title, desc string
@@ -30,8 +36,8 @@ func (m model) Init() tea.Cmd {
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
-		if msg.String() == "ctrl+c" {
-			return m, tea.Quit
+		switch msg.String() {
+		case "enter":
 		}
 	case tea.WindowSizeMsg:
 		h, v := docStyle.GetFrameSize()
@@ -50,14 +56,21 @@ func (m model) View() tea.View {
 }
 
 func main() {
+	flag.Parse()
+
 	items := []list.Item{
-		item{title: "Keyboard mappings", desc: "Swap between keyd configs"},
+		item{title: "Crush prompts", desc: "Swap between crush prompts"},
 	}
 
 	m := model{list: list.New(items, list.NewDefaultDelegate(), 0, 0)}
 	m.list.Title = "Atomic Breath Protocol"
 
 	p := tea.NewProgram(m)
+
+	if *promptFlag {
+		prompt.RunPromptSelection()
+		return
+	}
 
 	if _, err := p.Run(); err != nil {
 		fmt.Println("Error running program:", err)

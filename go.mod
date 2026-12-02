@@ -1,4 +1,4 @@
-module test
+module github.com/v-jira/atomic-breath-protocol
 
 go 1.27.4
 
